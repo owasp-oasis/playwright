@@ -18,6 +18,7 @@ import { WebSocketServer as wsServer } from 'ws';
 import { computeAllowedHosts, hostnameFromHostHeader, urlHostFromAddress } from './httpServer';
 import { createHttpServer } from './network';
 import { debugLogger } from './debugLogger';
+import https from 'https';
 
 import type { WebSocket, WebSocketServer } from 'ws';
 import type http from 'http';
@@ -86,7 +87,8 @@ export class WSServer {
         // the same address family the server bound to. Otherwise the client and
         // server resolvers can disagree on what 'localhost' means (see #40605).
         this._allowedHosts = computeAllowedHosts(hostname, address.address);
-        resolve(`ws://${urlHostFromAddress(address)}:${address.port}${path}`);
+        const scheme = server instanceof https.Server ? 'wss' : 'ws';
+        resolve(`${scheme}://${urlHostFromAddress(address)}:${address.port}${path}`);
       }).on('error', reject);
     });
 
