@@ -117,6 +117,9 @@ export class Session {
     const cliPath = libPath('entry', 'cliDaemon.js');
     const sessionName = resolveSessionName(cliArgs.session as string);
     const errLog = path.join(clientInfo.daemonProfilesDir, sessionName + '.err');
+    const resolvedBase = path.resolve(clientInfo.daemonProfilesDir);
+    if (!path.resolve(errLog).startsWith(resolvedBase + path.sep))
+      throw new Error(`Invalid session name: '${sessionName}'`);
     const err = fs.openSync(errLog, 'w');
 
     const args = [
