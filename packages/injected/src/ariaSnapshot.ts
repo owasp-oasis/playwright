@@ -375,9 +375,10 @@ function cachedRegex(template: aria.AriaTextValue): RegExp | null {
 
   const { raw } = template;
   const canBeRegex = raw.startsWith('/') && raw.endsWith('/') && raw.length > 1;
+  const MAX_PATTERN_LENGTH = 1000;
   let regex: RegExp | null;
   try {
-    regex = canBeRegex ? new RegExp(raw.slice(1, -1)) : null;
+    regex = canBeRegex && raw.length - 2 <= MAX_PATTERN_LENGTH ? new RegExp(raw.slice(1, -1)) : null;
   } catch (e) {
     regex = null;
   }
