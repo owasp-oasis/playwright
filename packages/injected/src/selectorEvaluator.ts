@@ -487,7 +487,15 @@ const textMatchesEngine: SelectorEngine = {
   matches(element: Element, args: (string | number | Selector)[], context: QueryContext, evaluator: SelectorEvaluator): boolean {
     if (args.length === 0 || typeof args[0] !== 'string' || args.length > 2 || (args.length === 2 && typeof args[1] !== 'string'))
       throw new Error(`"text-matches" engine expects a regexp body and optional regexp flags`);
-    const re = new RegExp(args[0], args.length === 2 ? args[1] : undefined);
+    const body = args[0];
+    const flags = args.length === 2 ? (args[1] as string) : '';
+    if (body.length > 150)
+      throw new Error(`"text-matches" engine: regexp body must not exceed 150 characters`);
+    if (!/^[dgimsuyv]*$/.test(flags))
+      throw new Error(`"text-matches" engine: regexp flags must only contain valid flag characters`);
+    if (/\)[+*]/.test(body))
+      throw new Error(`"text-matches" engine: regexp pattern contains potentially unsafe nested quantifiers`);
+    const re = new RegExp(body, flags || undefined);
     const matcher = (elementText: ElementText) => re.test(elementText.full);
     return elementMatchesText((evaluator as SelectorEvaluatorImpl)._cacheText, element, matcher) === 'self';
   },
