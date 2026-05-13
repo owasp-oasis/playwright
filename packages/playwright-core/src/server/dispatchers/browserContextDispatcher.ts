@@ -270,6 +270,11 @@ export class BrowserContextDispatcher extends Dispatcher<BrowserContext, channel
 
   async clearCookies(params: channels.BrowserContextClearCookiesParams, progress: Progress): Promise<void> {
     // Note: progress is ignored because this operation is not cancellable and should not block in the browser anyway.
+    const MAX_REGEX_SOURCE_LENGTH = 1024;
+    if ((params.nameRegexSource !== undefined && params.nameRegexSource.length > MAX_REGEX_SOURCE_LENGTH) ||
+        (params.domainRegexSource !== undefined && params.domainRegexSource.length > MAX_REGEX_SOURCE_LENGTH) ||
+        (params.pathRegexSource !== undefined && params.pathRegexSource.length > MAX_REGEX_SOURCE_LENGTH))
+      return;
     const nameRe = params.nameRegexSource !== undefined && params.nameRegexFlags !== undefined ? new RegExp(params.nameRegexSource, params.nameRegexFlags) : undefined;
     const domainRe = params.domainRegexSource !== undefined && params.domainRegexFlags !== undefined ? new RegExp(params.domainRegexSource, params.domainRegexFlags) : undefined;
     const pathRe = params.pathRegexSource !== undefined && params.pathRegexFlags !== undefined ? new RegExp(params.pathRegexSource, params.pathRegexFlags) : undefined;
