@@ -64,8 +64,12 @@ export function loadTsConfig(configPath: string): LoadedTsConfig[] {
 function resolveConfigFile(baseConfigFile: string, referencedConfigFile: string) {
   if (!referencedConfigFile.endsWith('.json'))
     referencedConfigFile += '.json';
+  if (referencedConfigFile.includes('\0'))
+    return '';
   const currentDir = path.dirname(baseConfigFile);
   let resolvedConfigFile = path.resolve(currentDir, referencedConfigFile);
+  if (!resolvedConfigFile.endsWith('.json'))
+    return '';
   // TODO: I don't see how this makes sense, delete in the next minor release.
   if (referencedConfigFile.includes('/') && referencedConfigFile.includes('.') && !fs.existsSync(resolvedConfigFile))
     resolvedConfigFile = path.join(currentDir, 'node_modules', referencedConfigFile);
