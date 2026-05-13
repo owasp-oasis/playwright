@@ -134,6 +134,8 @@ class Extractor {
       this.opts.onEntry(entry, this.zipfile);
 
     const dest = path.join(this.opts.dir, entry.fileName);
+    if (!dest.startsWith(this.opts.dir + path.sep) && dest !== this.opts.dir)
+      return;
 
     // convert external file attr int into a fs stat mode int
     const mode = (entry.externalFileAttributes >> 16) & 0xFFFF;
