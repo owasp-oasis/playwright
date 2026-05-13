@@ -67,8 +67,12 @@ function resolveConfigFile(baseConfigFile: string, referencedConfigFile: string)
   const currentDir = path.dirname(baseConfigFile);
   let resolvedConfigFile = path.resolve(currentDir, referencedConfigFile);
   // TODO: I don't see how this makes sense, delete in the next minor release.
-  if (referencedConfigFile.includes('/') && referencedConfigFile.includes('.') && !fs.existsSync(resolvedConfigFile))
-    resolvedConfigFile = path.join(currentDir, 'node_modules', referencedConfigFile);
+  if (referencedConfigFile.includes('/') && referencedConfigFile.includes('.') && !fs.existsSync(resolvedConfigFile)) {
+    const nodeModulesBase = path.resolve(currentDir, 'node_modules');
+    const candidate = path.resolve(nodeModulesBase, referencedConfigFile);
+    if (candidate.startsWith(nodeModulesBase + path.sep))
+      resolvedConfigFile = candidate;
+  }
   return resolvedConfigFile;
 }
 
