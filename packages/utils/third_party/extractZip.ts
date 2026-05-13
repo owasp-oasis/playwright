@@ -103,6 +103,9 @@ class Extractor {
         const destDir = path.dirname(path.join(this.opts.dir, entry.fileName));
 
         try {
+          if (destDir !== this.opts.dir && !destDir.startsWith(this.opts.dir + path.sep))
+            throw new Error(`Out of bound path "${destDir}" found while processing file ${entry.fileName}`);
+
           await fs.mkdir(destDir, { recursive: true });
 
           const canonicalDestDir = await fs.realpath(destDir);
