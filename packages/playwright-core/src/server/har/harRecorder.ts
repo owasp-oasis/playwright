@@ -48,7 +48,7 @@ export class HarRecorder implements HarTracerDelegate {
       this._resourcesDir = path.dirname(options.harPath);
     else
       this._resourcesDir = path.join(fallbackDir, `${harId}-resources`);
-    const urlFilterRe = options.urlRegexSource !== undefined && options.urlRegexFlags !== undefined ? new RegExp(options.urlRegexSource, options.urlRegexFlags) : undefined;
+    const urlFilterRe = options.urlRegexSource !== undefined && options.urlRegexFlags !== undefined && options.urlRegexSource.length <= 4096 ? new RegExp(options.urlRegexSource, options.urlRegexFlags) : undefined;
     const content = options.content || 'embed';
     this._tracer = new HarTracer(context, page, this, {
       content,
