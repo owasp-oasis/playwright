@@ -154,6 +154,8 @@ class ServerRegistry extends EventEmitter {
     const cached = this._descriptors.get(guid);
     if (cached)
       return cached;
+    if (path.basename(guid) !== guid)
+      throw new Error(`Invalid guid: ${guid}`);
     const filePath = path.join(this._browsersDir(), guid);
     const content = fs.readFileSync(filePath, 'utf-8');
     return JSON.parse(content);
