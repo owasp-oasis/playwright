@@ -38,9 +38,16 @@ export class WebKit extends BrowserType {
   }
 
   override amendEnvironment(env: NodeJS.ProcessEnv, userDataDir: string, isPersistent: boolean, options: types.LaunchOptions): NodeJS.ProcessEnv {
+    let cookieJarPath: string | undefined;
+    if (process.platform === 'win32' && isPersistent) {
+      const resolvedDir = path.resolve(userDataDir);
+      const cookieJar = path.join(resolvedDir, 'cookiejar.db');
+      if (cookieJar.startsWith(resolvedDir + path.sep))
+        cookieJarPath = cookieJar;
+    }
     return {
       ...env,
-      CURL_COOKIE_JAR_PATH: process.platform === 'win32' && isPersistent ? path.join(userDataDir, 'cookiejar.db') : undefined,
+      CURL_COOKIE_JAR_PATH: cookieJarPath,
     };
   }
 
